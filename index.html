@@ -3,25 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <title>Attendance Portal</title>
-  <script src="script.js" defer></script>
+  <script src="app.js" defer></script>
   <style>
     body { font-family: Arial; padding: 30px; }
     table { border-collapse: collapse; width: 100%; margin-top: 20px; }
-    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
-    th { background: #f0f0f0; }
-    td[contenteditable="true"] { background: #fff8dc; }
+    th, td { border: 1px solid #ccc; padding: 6px; text-align: center; }
+    button { padding: 4px 8px; }
   </style>
 </head>
 <body>
 
-<h2>Teacher Login</h2>
+<h2>Login</h2>
 
-<input id="username" placeholder="Username">
-<input id="password" type="password">
+<select id="role">
+  <option value="student">Student</option>
+  <option value="teacher">Teacher</option>
+</select><br><br>
+
+<input id="username" placeholder="Username"><br><br>
+<input id="password" type="password" placeholder="Password"><br><br>
+
 <button onclick="login()">Login</button>
 
-<h3 id="subjectTitle"></h3>
-<div id="tableContainer"></div>
+<hr>
+
+<div id="output"></div>
 
 </body>
 </html>
