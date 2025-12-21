@@ -1,5 +1,5 @@
 const SCRIPT_URL =
-  "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+  "https://script.google.com/macros/s/AKfycbyQHJGX5xCghGqFE39OPmR2_jgUzYSvD_7QgP6IFsHRDSu4QQklk0UNIaGavzhXLbwgtQ/exec";
 
 let teacher = null;
 let subject = null;
