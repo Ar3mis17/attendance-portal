@@ -1,82 +1,117 @@
-const SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbyQHJGX5xCghGqFE39OPmR2_jgUzYSvD_7QgP6IFsHRDSu4QQklk0UNIaGavzhXLbwgtQ/exec";
+const SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_URL_HERE";
 
-let teacher = null;
-let subject = null;
+let currentUser = null;
 
-function login() {
+/* ================= LOGIN ================= */
+
+async function login() {
+  const role = document.getElementById("role").value;
   const username = document.getElementById("username").value;
   const password = document.getElementById("password").value;
 
   if (!username || !password) {
-    alert("Enter login details");
+    alert("Enter credentials");
     return;
   }
 
-  teacher = { username, password };
-  alert("Login successful. Start lecture using RFID.");
+  const action = role === "student" ? "studentLogin" : "teacherLogin";
+
+  const res = await fetch(
+    `${SCRIPT_URL}?action=${action}&username=${username}&password=${password}`
+  );
+  const data = await res.json();
+
+  if (data.result !== "success") {
+    alert(data.message);
+    return;
+  }
+
+  currentUser = { role, ...data };
+
+  role === "student" ? loadStudentView() : loadTeacherView();
 }
 
-async function loadAttendance(sub) {
-  subject = sub;
-  document.getElementById("subjectTitle").innerText =
-    "Subject: " + subject;
+/* ================= STUDENT VIEW ================= */
+
+async function loadStudentView() {
+  const res = await fetch(
+    `${SCRIPT_URL}?action=getStudentAttendance&studentName=${encodeURIComponent(currentUser.studentName)}`
+  );
+  const data = await res.json();
+
+  let html = `<h3>Welcome ${currentUser.studentName}</h3>`;
+
+  for (const subject in data.attendance) {
+    const s = data.attendance[subject];
+    const percent =
+      ((s.attendedCount / s.totalLectures) * 100).toFixed(2);
+
+    html += `
+      <h4>${subject}</h4>
+      <p>${s.attendedCount} / ${s.totalLectures} (${percent}%)</p>
+    `;
+  }
+
+  document.getElementById("output").innerHTML = html;
+}
+
+/* ================= TEACHER VIEW ================= */
+
+async function loadTeacherView() {
+  const subject = currentUser.subject;
 
   const res = await fetch(
     `${SCRIPT_URL}?action=getSubjectAttendance&subject=${encodeURIComponent(subject)}`
   );
-  const json = await res.json();
+  const data = await res.json();
 
-  if (json.result !== "success") {
-    alert("Failed to load attendance");
-    return;
-  }
-
-  renderTable(json.data);
+  renderTeacherTable(subject, data.data);
 }
 
-function renderTable(data) {
-  let html = "<table><tr>";
+function renderTeacherTable(subject, data) {
+  let html = `<h3>Subject: ${subject}</h3><table><tr>`;
 
   data[0].forEach(h => html += `<th>${h}</th>`);
   html += "</tr>";
 
   for (let i = 1; i < data.length; i++) {
     html += "<tr>";
-    for (let j = 0; j < data[i].length; j++) {
-      if (j === 0) {
-        html += `<td>${data[i][j]}</td>`;
-      } else {
-        html += `
-          <td contenteditable="true"
-              onblur="updateCell(this)"
-              data-student="${data[i][0]}"
-              data-lecture="${data[0][j]}">
-            ${data[i][j] || ""}
-          </td>`;
-      }
+    html += `<td>${data[i][0]}</td>`;
+
+    for (let j = 1; j < data[i].length; j++) {
+      const val = data[i][j];
+      html += `
+        <td>
+          ${val || ""}
+          <br>
+          <button onclick="toggleAttendance('${subject}','${data[i][0]}','${data[0][j]}','${val}')">
+            Toggle
+          </button>
+        </td>`;
     }
     html += "</tr>";
   }
-  html += "</table>";
 
-  document.getElementById("tableContainer").innerHTML = html;
+  html += "</table>";
+  document.getElementById("output").innerHTML = html;
 }
 
-async function updateCell(cell) {
-  if (!teacher || !subject) return;
+async function toggleAttendance(subject, student, lecture, currentValue) {
+  const newValue = currentValue === "Present" ? "" : "Present";
 
   await fetch(SCRIPT_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       action: "updateAttendance",
-      subject: subject,
-      studentName: cell.dataset.student,
-      lecture: cell.dataset.lecture,
-      value: cell.innerText.trim(),
-      username: teacher.username,
-      password: teacher.password
+      subject,
+      studentName: student,
+      lecture,
+      value: newValue,
+      username: currentUser.username,
+      password: currentUser.password
     })
   });
+
+  loadTeacherView(); // refresh
 }
