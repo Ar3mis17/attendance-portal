@@ -1,0 +1,11 @@
+# Local configuration and dependencies
+.env
+.env.*
+!.env.example
+node_modules/
+.vercel/
+
+# Attendance exports and project reports can contain personal information.
+*.pdf
+*.xls
+*.xlsx
