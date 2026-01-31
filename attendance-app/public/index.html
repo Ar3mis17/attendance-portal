@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AttendanceOS</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #313338;
+      --bg-secondary: #2b2d31;
+      --bg-tertiary: #1e1f22;
+      --bg-card: #383a40;
+      --bg-input: #1e1f22;
+      --bg-hover: #404249;
+      --bg-active: #4e505a;
+      --accent-blue: #5865f2;
+      --accent-blue-hover: #4752c4;
+      --accent-green: #23a55a;
+      --accent-red: #f23f42;
+      --accent-yellow: #f0b232;
+      --text-primary: #f2f3f5;
+      --text-secondary: #b5bac1;
+      --text-muted: #80848e;
+      --border: #3f4147;
+      --shadow: 0 8px 24px rgba(0,0,0,0.4);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ====== LANDING ====== */
+    #view-landing {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-tertiary);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #view-landing::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(88,101,242,0.14) 0%, transparent 70%);
+      top: -200px; left: -150px;
+      pointer-events: none;
+    }
+
+    #view-landing::after {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(35,165,90,0.1) 0%, transparent 70%);
+      bottom: -100px; right: -80px;
+      pointer-events: none;
+    }
+
+    .landing-logo {
+      width: 68px; height: 68px;
+      background: var(--accent-blue);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 40px rgba(88,101,242,0.4);
+      animation: glow 3s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 40px rgba(88,101,242,0.4); }
+      50% { box-shadow: 0 0 65px rgba(88,101,242,0.7); }
+    }
+
+    .landing-title {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .landing-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 48px;
+    }
+
+    .login-cards {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 44px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      min-width: 190px;
+    }
+
+    .login-card:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent-blue);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(88,101,242,0.2);
+    }
+
+    .login-card-icon { font-size: 38px; display: block; margin-bottom: 12px; }
+    .login-card h3 { font-size: 1.1rem; font-weight: 800; color: var(--text-primary); margin-bottom: 4px; }
+    .login-card p { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* ====== AUTH ====== */
+    #view-student-login,
+    #view-teacher-login {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-tertiary);
+    }
+
+    .auth-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: var(--shadow);
+      animation: slide-up 0.3s ease;
+    }
+
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-header { text-align: center; margin-bottom: 28px; }
+
+    .auth-icon {
+      width: 52px; height: 52px;
+      background: var(--accent-blue);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin: 0 auto 14px;
+    }
+
+    .auth-header h2 { font-size: 1.4rem; font-weight: 800; color: var(--text-primary); }
+    .auth-header p { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-family: 'Manrope', sans-serif;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-group input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(88,101,242,0.2);
+    }
+
+    .form-group input::placeholder { color: var(--text-muted); }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent-blue);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: 'Manrope', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover { background: var(--accent-blue-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      width: 100%;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: 'Manrope', sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-top: 8px;
+    }
+
+    .btn-ghost:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    /* ====== APP SHELL ====== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      min-width: 240px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-logo {
+      width: 32px; height: 32px;
+      background: var(--accent-blue);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-title { font-size: 0.95rem; font-weight: 800; color: var(--text-primary); }
+    .sidebar-subtitle { font-size: 0.68rem; color: var(--text-muted); }
+
+    .sidebar-section {
+      padding: 14px 16px 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-links { padding: 4px 8px; flex: 1; }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-bottom: 2px;
+    }
+
+    .sidebar-link:hover { background: var(--bg-hover); }
+
+    .sidebar-link-hash {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      background: rgba(88,101,242,0.2);
+      color: var(--accent-blue);
+      border-radius: 3px;
+    }
+
+    .sidebar-link-label {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .sidebar-user {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-tertiary);
+    }
+
+    .avatar {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent-blue), #7289da);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-size: 0.85rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-status { font-size: 0.68rem; color: var(--accent-green); display: flex; align-items: center; gap: 4px; }
+    .user-status::before { content: ''; width: 6px; height: 6px; background: var(--accent-green); border-radius: 50%; display: inline-block; }
+
+    .btn-icon {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .btn-icon:hover { color: var(--text-primary); background: var(--bg-hover); }
+
+    .main-content {
+      flex: 1;
+      background: var(--bg-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      padding: 13px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-primary);
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-icon { font-size: 18px; color: var(--text-muted); }
+    .topbar h1 { font-size: 1rem; font-weight: 800; color: var(--text-primary); }
+    .topbar-actions { display: flex; gap: 8px; }
+
+    .btn-sm {
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: 'Manrope', sans-serif;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+    }
+
+    .btn-sm.ghost { background: var(--bg-hover); color: var(--text-secondary); }
+    .btn-sm.ghost:hover { background: var(--bg-active); color: var(--text-primary); }
+    .btn-sm.danger { background: rgba(242,63,66,0.15); color: var(--accent-red); border: 1px solid rgba(242,63,66,0.3); }
+    .btn-sm.danger:hover { background: rgba(242,63,66,0.25); }
+
+    .content-area {
+      padding: 24px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .content-area::-webkit-scrollbar { width: 6px; }
+    .content-area::-webkit-scrollbar-track { background: transparent; }
+    .content-area::-webkit-scrollbar-thumb { background: var(--bg-active); border-radius: 3px; }
+
+    /* ====== CARDS ====== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .subject-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .subject-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--card-accent, var(--accent-blue));
+    }
+
+    .subject-card:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent-blue);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .card-teacher { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+    .card-subject { font-size: 1rem; font-weight: 800; color: var(--text-primary); margin-bottom: 16px; }
+    .card-percent { font-size: 2.4rem; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+    .card-fraction { font-size: 0.77rem; color: var(--text-muted); font-weight: 600; }
+
+    .percent-bar { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-top: 12px; overflow: hidden; }
+    .percent-fill { height: 100%; border-radius: 2px; }
+
+    /* ====== TEACHER TABLE ====== */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .table-wrapper::-webkit-scrollbar { height: 6px; }
+    .table-wrapper::-webkit-scrollbar-track { background: var(--bg-tertiary); }
+    .table-wrapper::-webkit-scrollbar-thumb { background: var(--bg-active); border-radius: 3px; }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    th {
+      background: var(--bg-tertiary);
+      color: var(--text-muted);
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--bg-hover); }
+
+    .status-btn {
+      padding: 3px 12px;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.73rem;
+      font-weight: 700;
+      font-family: 'Manrope', sans-serif;
+      transition: all 0.15s;
+      letter-spacing: 0.4px;
+    }
+
+    .status-p { background: rgba(35,165,90,0.2); color: var(--accent-green); border: 1px solid rgba(35,165,90,0.3); }
+    .status-p:hover { background: rgba(35,165,90,0.35); }
+    .status-a { background: rgba(242,63,66,0.2); color: var(--accent-red); border: 1px solid rgba(242,63,66,0.3); }
+    .status-a:hover { background: rgba(242,63,66,0.35); }
+    .status-btn:active { transform: scale(0.92); }
+
+    /* ====== MODAL ====== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+      animation: fade-in 0.2s ease;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      width: 90%;
+      max-width: 860px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      animation: modal-in 0.25s ease;
+    }
+
+    .modal-box::-webkit-scrollbar { width: 6px; }
+    .modal-box::-webkit-scrollbar-thumb { background: var(--bg-active); border-radius: 3px; }
+
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+    }
+
+    .modal-header h2 { font-size: 1rem; font-weight: 800; color: var(--text-primary); }
+
+    .modal-body {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .modal-body { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    .chart-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .history-scroll {
+      max-height: 340px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .history-scroll::-webkit-scrollbar { width: 5px; }
+    .history-scroll::-webkit-scrollbar-thumb { background: var(--bg-active); border-radius: 3px; }
+
+    .history-scroll table { width: 100%; }
+    .history-scroll th { position: sticky; top: 0; z-index: 1; }
+
+    /* ====== LOADER OVERLAY ====== */
+    #loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 18, 20, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #loader-overlay.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* The three bouncing emoji dots */
+    .loader-emojis {
+      display: flex;
+      gap: 14px;
+      align-items: flex-end;
+      height: 64px;
+      margin-bottom: 24px;
+    }
+
+    .loader-emoji {
+      font-size: 2.2rem;
+      line-height: 1;
+      animation: emoji-bounce 1.1s ease-in-out infinite;
+      opacity: 0;
+      transform: translateY(0px) scale(0.7);
+      filter: drop-shadow(0 0 12px rgba(88,101,242,0.5));
+    }
+
+    .loader-emoji:nth-child(1) { animation-delay: 0s;    }
+    .loader-emoji:nth-child(2) { animation-delay: 0.18s; }
+    .loader-emoji:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes emoji-bounce {
+      0%   { opacity: 0;   transform: translateY(0px)   scale(0.7); }
+      15%  { opacity: 1;   transform: translateY(-22px) scale(1.15); }
+      35%  { opacity: 1;   transform: translateY(0px)   scale(0.95); }
+      50%  { opacity: 1;   transform: translateY(-10px) scale(1.05); }
+      65%  { opacity: 1;   transform: translateY(0px)   scale(1);    }
+      85%  { opacity: 0.6; transform: translateY(0px)   scale(0.85); }
+      100% { opacity: 0;   transform: translateY(0px)   scale(0.7);  }
+    }
+
+    /* Animated text */
+    .loader-text {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+      text-align: center;
+      min-height: 20px;
+      animation: text-pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes text-pulse {
+      0%, 100% { opacity: 0.5; }
+      50%       { opacity: 1;   }
+    }
+
+    /* Thin progress bar at top */
+    .loader-bar-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: rgba(88,101,242,0.15);
+      z-index: 10000;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    #loader-overlay.visible ~ .loader-bar-track,
+    .loader-bar-track.visible {
+      opacity: 1;
+    }
+
+    .loader-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #5865f2, #7289da, #5865f2);
+      background-size: 200% 100%;
+      border-radius: 0 2px 2px 0;
+      animation: bar-shimmer 1.4s linear infinite;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes bar-shimmer {
+      0%   { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+
+    /* Modal-specific mini loader (inside modal body) */
+    .modal-loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+      gap: 16px;
+      grid-column: 1 / -1;
+    }
+
+    .modal-loader-emojis {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      height: 52px;
+    }
+
+    .modal-loader-emojis .loader-emoji {
+      font-size: 1.7rem;
+      animation: emoji-bounce 1.1s ease-in-out infinite;
+      opacity: 0;
+    }
+
+    .modal-loader-emojis .loader-emoji:nth-child(1) { animation-delay: 0s; }
+    .modal-loader-emojis .loader-emoji:nth-child(2) { animation-delay: 0.18s; }
+    .modal-loader-emojis .loader-emoji:nth-child(3) { animation-delay: 0.36s; }
+
+    .modal-loader-text {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      animation: text-pulse 1.8s ease-in-out infinite;
+    }
+
+    /* Button loading state */
+    .btn-primary.loading {
+      opacity: 0.7;
+      pointer-events: none;
+      position: relative;
+    }
+    .btn-primary.loading::after {
+      content: '';
+      position: absolute;
+      right: 14px; top: 50%;
+      transform: translateY(-50%);
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: translateY(-50%) rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ====== LOADER OVERLAY ====== -->
+<div id="loader-overlay">
+  <div class="loader-emojis">
+    <span class="loader-emoji">🎓</span>
+    <span class="loader-emoji">🏫</span>
+    <span class="loader-emoji">📝</span>
+  </div>
+  <div class="loader-text" id="loader-text">Signing you in...</div>
+</div>
+<div class="loader-bar-track" id="loader-bar-track">
+  <div class="loader-bar-fill" id="loader-bar-fill"></div>
+</div>
+
+<!-- LANDING -->
+<div id="view-landing">
+  <div class="landing-logo">📋</div>
+  <h1 class="landing-title">AttendanceOS</h1>
+  <p class="landing-sub">Track. Monitor. Improve.</p>
+  <div class="login-cards">
+    <div class="login-card" onclick="nav('view-student-login')">
+      <span class="login-card-icon">🎓</span>
+      <h3>Student</h3>
+      <p>View your attendance</p>
+    </div>
+    <div class="login-card" onclick="nav('view-teacher-login')">
+      <span class="login-card-icon">🏫</span>
+      <h3>Faculty</h3>
+      <p>Manage class records</p>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT LOGIN -->
+<div id="view-student-login" class="hidden">
+  <div class="auth-box">
+    <div class="auth-header">
+      <div class="auth-icon">🎓</div>
+      <h2>Student Login</h2>
+      <p>Enter your details to continue</p>
+    </div>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="s-name" placeholder="e.g. Rahul Sharma">
+    </div>
+    <div class="form-group">
+      <label>Roll Number</label>
+      <input type="text" id="s-roll" placeholder="e.g. CS2301">
+    </div>
+    <button class="btn-primary" onclick="apiLoginStudent()">Continue →</button>
+    <button class="btn-ghost" onclick="nav('view-landing')">← Back</button>
+  </div>
+</div>
+
+<!-- TEACHER LOGIN -->
+<div id="view-teacher-login" class="hidden">
+  <div class="auth-box">
+    <div class="auth-header">
+      <div class="auth-icon">🏫</div>
+      <h2>Faculty Login</h2>
+      <p>Access your class dashboard</p>
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="t-email" placeholder="you@college.edu">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="t-pass" placeholder="••••••••">
+    </div>
+    <button class="btn-primary" onclick="apiLoginTeacher()">Sign In →</button>
+    <button class="btn-ghost" onclick="nav('view-landing')">← Back</button>
+  </div>
+</div>
+
+<!-- STUDENT DASHBOARD -->
+<div id="view-student-dash" class="hidden app-shell">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">📋</div>
+      <div>
+        <div class="sidebar-title">AttendanceOS</div>
+        <div class="sidebar-subtitle">Student Portal</div>
+      </div>
+    </div>
+    <div class="sidebar-section">Subjects</div>
+    <div class="sidebar-links" id="s-sidebar-links"></div>
+    <div class="sidebar-user">
+      <div class="avatar" id="s-avatar">?</div>
+      <div class="user-info">
+        <div class="user-name" id="s-sidebar-name">Student</div>
+        <div class="user-status">Online</div>
+      </div>
+      <button class="btn-icon" title="Logout" onclick="logout()">⏻</button>
+    </div>
+  </div>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-icon">📊</span>
+        <h1>Attendance Overview</h1>
+      </div>
+    </div>
+    <div class="content-area">
+      <div id="s-cards" class="cards-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TEACHER DASHBOARD -->
+<div id="view-teacher-dash" class="hidden app-shell">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">📋</div>
+      <div>
+        <div class="sidebar-title">AttendanceOS</div>
+        <div class="sidebar-subtitle">Faculty Portal</div>
+      </div>
+    </div>
+    <div class="sidebar-section">Subject</div>
+    <div style="padding: 4px 16px 12px;">
+      <div id="t-sidebar-sub"></div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar" id="t-avatar">T</div>
+      <div class="user-info">
+        <div class="user-name" id="t-sidebar-name">Faculty</div>
+        <div class="user-status">Online</div>
+      </div>
+      <button class="btn-icon" title="Logout" onclick="logout()">⏻</button>
+    </div>
+  </div>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-icon">📝</span>
+        <h1 id="t-welcome-bar">Class Attendance</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-sm ghost" onclick="loadTeacherTable()">↻ Refresh</button>
+      </div>
+    </div>
+    <div class="content-area">
+      <div class="table-wrapper">
+        <table id="t-table"><thead></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-details" class="hidden modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="m-subject">Attendance History</h2>
+      <button class="btn-sm danger" onclick="closeModal()">✕ Close</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <div class="chart-panel">
+        <canvas id="attChart"></canvas>
+      </div>
+      <div class="history-scroll">
+        <table id="m-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SERVER_URL = "/api";
+  let currentUser = {};
+  let attChartInstance = null;
+  let loaderBarTimer = null;
+
+  /* ============================================================
+     LOADER SYSTEM
+  ============================================================ */
+  const loaderMessages = {
+    studentLogin:  ["Checking your roll number...", "Fetching your subjects...", "Almost there..."],
+    teacherLogin:  ["Verifying credentials...", "Loading your class...", "Setting up dashboard..."],
+    subjectDetail: ["Fetching attendance records...", "Crunching the numbers...", "Building your report..."],
+  };
+
+  function showLoader(type) {
+    const overlay = document.getElementById('loader-overlay');
+    const barTrack = document.getElementById('loader-bar-track');
+    const barFill  = document.getElementById('loader-bar-fill');
+    const textEl   = document.getElementById('loader-text');
+
+    const msgs = loaderMessages[type] || ["Loading..."];
+    let msgIdx = 0;
+    textEl.textContent = msgs[msgIdx];
+
+    // Cycle through messages
+    loaderBarTimer = setInterval(() => {
+      msgIdx = (msgIdx + 1) % msgs.length;
+      textEl.style.opacity = '0';
+      setTimeout(() => {
+        textEl.textContent = msgs[msgIdx];
+        textEl.style.opacity = '';
+      }, 200);
+    }, 900);
+
+    // Show overlay
+    overlay.classList.add('visible');
+    barTrack.classList.add('visible');
+
+    // Animate bar: 0 → 80% while loading (never reaches 100 until hideLoader)
+    barFill.style.width = '0%';
+    setTimeout(() => { barFill.style.width = '45%'; }, 50);
+    setTimeout(() => { barFill.style.width = '72%'; }, 600);
+  }
+
+  function hideLoader() {
+    const overlay = document.getElementById('loader-overlay');
+    const barTrack = document.getElementById('loader-bar-track');
+    const barFill  = document.getElementById('loader-bar-fill');
+
+    clearInterval(loaderBarTimer);
+
+    // Shoot bar to 100%, then fade everything out
+    barFill.style.transition = 'width 0.25s cubic-bezier(0.4,0,0.2,1)';
+    barFill.style.width = '100%';
+
+    setTimeout(() => {
+      overlay.classList.remove('visible');
+      barTrack.classList.remove('visible');
+      setTimeout(() => {
+        barFill.style.width = '0%';
+        barFill.style.transition = '';
+      }, 300);
+    }, 280);
+  }
+
+  /* Mini loader inside modal */
+  function showModalLoader(subjectName) {
+    const body = document.getElementById('modal-body');
+    body.innerHTML = `
+      <div class="modal-loader">
+        <div class="modal-loader-emojis">
+          <span class="loader-emoji">🎓</span>
+          <span class="loader-emoji">🏫</span>
+          <span class="loader-emoji">📝</span>
+        </div>
+        <div class="modal-loader-text">Loading ${subjectName} history...</div>
+      </div>`;
+  }
+
+  function hideModalLoader() {
+    const body = document.getElementById('modal-body');
+    body.innerHTML = `
+      <div class="chart-panel">
+        <canvas id="attChart"></canvas>
+      </div>
+      <div class="history-scroll">
+        <table id="m-table">
+          <thead><tr><th>Date</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>`;
+    // Fade in the restored content
+    body.style.opacity = '0';
+    body.style.transform = 'translateY(8px)';
+    requestAnimationFrame(() => {
+      body.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+      body.style.opacity = '1';
+      body.style.transform = 'translateY(0)';
+    });
+    setTimeout(() => { body.style.transition = ''; }, 350);
+  }
+
+  /* ============================================================
+     NAVIGATION
+  ============================================================ */
+  function nav(viewId) {
+    document.querySelectorAll('[id^="view-"]').forEach(el => el.classList.add('hidden'));
+    document.getElementById(viewId).classList.remove('hidden');
+  }
+
+  function logout() { location.reload(); }
+  function closeModal() { document.getElementById('modal-details').classList.add('hidden'); }
+  function handleOverlayClick(e) { if (e.target.id === 'modal-details') closeModal(); }
+
+  async function apiCall(params) {
+    const qs = new URLSearchParams(params).toString();
+    const res = await fetch(SERVER_URL + "?" + qs);
+    return await res.json();
+  }
+
+  function getAccent(p) {
+    return p >= 75 ? '#23a55a' : (p >= 60 ? '#f0b232' : '#f23f42');
+  }
+
+  function initials(name) {
+    return name ? name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() : '?';
+  }
+
+  /* ============================================================
+     STUDENT LOGIN
+  ============================================================ */
+  async function apiLoginStudent() {
+    const name = document.getElementById('s-name').value.trim();
+    const roll = document.getElementById('s-roll').value.trim();
+    if (!name || !roll) return alert("Please fill in all fields.");
+
+    const btn = document.querySelector('#view-student-login .btn-primary');
+    btn.classList.add('loading');
+    btn.textContent = 'Signing in...';
+    showLoader('studentLogin');
+
+    try {
+      const res = await apiCall({ action: "studentLogin", name, roll });
+
+      if (res.success) {
+        currentUser = { name, roll };
+        document.getElementById('s-avatar').textContent = initials(name);
+        document.getElementById('s-sidebar-name').textContent = name;
+
+        const sideLinks = document.getElementById('s-sidebar-links');
+        sideLinks.innerHTML = '';
+        res.subjects.forEach(sub => {
+          const link = document.createElement('div');
+          link.className = 'sidebar-link';
+          link.innerHTML = `<span class="sidebar-link-hash">#</span><span class="sidebar-link-label">${sub.subject}</span>`;
+          link.onclick = () => openStudentDetails(sub.teacher, sub.subject);
+          sideLinks.appendChild(link);
+        });
+
+        const container = document.getElementById('s-cards');
+        container.innerHTML = '';
+        res.subjects.forEach(sub => {
+          const color = getAccent(sub.percent);
+          const card = document.createElement('div');
+          card.className = 'subject-card';
+          card.style.setProperty('--card-accent', color);
+          card.innerHTML = `
+            <div class="card-teacher">${sub.teacher}</div>
+            <div class="card-subject">${sub.subject}</div>
+            <div class="card-percent" style="color:${color}">${sub.percent}%</div>
+            <div class="card-fraction">${sub.attended} of ${sub.total} classes</div>
+            <div class="percent-bar"><div class="percent-fill" style="width:${Math.min(sub.percent,100)}%;background:${color}"></div></div>`;
+          card.onclick = () => openStudentDetails(sub.teacher, sub.subject);
+          container.appendChild(card);
+        });
+
+        hideLoader();
+        setTimeout(() => nav('view-student-dash'), 320);
+      } else {
+        hideLoader();
+        alert("Login Failed: Check Name/Roll");
+      }
+    } catch(e) {
+      hideLoader();
+      alert("Network error. Please try again.");
+    } finally {
+      btn.classList.remove('loading');
+      btn.textContent = 'Continue →';
+    }
+  }
+
+  /* ============================================================
+     SUBJECT DETAIL MODAL
+  ============================================================ */
+  async function openStudentDetails(teacherName, subject) {
+    // Show modal immediately with loader inside
+    document.getElementById('modal-details').classList.remove('hidden');
+    document.getElementById('m-subject').textContent = `${subject} — History`;
+    showModalLoader(subject);
+
+    const res = await apiCall({ action: "getStudentSubjectDetails", roll: currentUser.roll, teacherName });
+
+    // Swap loader out, animate content in
+    hideModalLoader();
+
+    // Wait one frame for DOM to settle after hideModalLoader rebuild
+    await new Promise(r => setTimeout(r, 30));
+
+    const tbody = document.querySelector('#m-table tbody');
+    tbody.innerHTML = '';
+    let labels = [], dataPoints = [], runningTotal = 0;
+
+    if (res.success && res.history && res.history.length > 0) {
+      res.history.forEach(h => {
+        let dateDisplay = h.date, chartLabel = h.date;
+        if (h.date.includes('_')) {
+          let parts = h.date.split('_');
+          dateDisplay = `Lec ${parts[0]} <small style="color:var(--text-muted)">(${parts[1]})</small>`;
+          chartLabel = parts[1];
+        }
+
+        let status = h.status;
+        let badgeHTML;
+        if (status === 'P') {
+          badgeHTML = `<span style="display:inline-block;padding:2px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;background:rgba(35,165,90,0.18);color:#23a55a;border:1px solid rgba(35,165,90,0.3)">Present</span>`;
+          runningTotal++;
+        } else if (status === 'A') {
+          badgeHTML = `<span style="display:inline-block;padding:2px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;background:rgba(242,63,66,0.18);color:#f23f42;border:1px solid rgba(242,63,66,0.3)">Absent</span>`;
+        } else {
+          badgeHTML = `<span style="display:inline-block;padding:2px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;background:rgba(128,132,142,0.2);color:#80848e">N/A</span>`;
+        }
+
+        tbody.innerHTML += `<tr><td>${dateDisplay}</td><td>${badgeHTML}</td></tr>`;
+        labels.push(chartLabel);
+        dataPoints.push(runningTotal);
+      });
+    } else {
+      tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;padding:40px;color:var(--text-muted)">No history found.</td></tr>`;
+    }
+
+    if (attChartInstance) attChartInstance.destroy();
+    Chart.defaults.color = '#b5bac1';
+    const ctx = document.getElementById('attChart').getContext('2d');
+    attChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Cumulative Present',
+          data: dataPoints,
+          borderColor: '#5865f2',
+          tension: 0.3,
+          fill: true,
+          backgroundColor: 'rgba(88,101,242,0.1)',
+          pointBackgroundColor: '#5865f2',
+          pointRadius: 3,
+        }]
+      },
+      options: {
+        animation: { duration: 600, easing: 'easeOutQuart' },
+        plugins: {
+          legend: { labels: { color: '#b5bac1', font: { family: 'Manrope', weight: '600', size: 11 } } },
+        },
+        scales: {
+          x: { ticks: { color: '#80848e', font: { size: 10 } }, grid: { color: '#3f4147' } },
+          y: { ticks: { color: '#80848e', font: { size: 10 } }, grid: { color: '#3f4147' } }
+        }
+      }
+    });
+  }
+
+  /* ============================================================
+     TEACHER LOGIN
+  ============================================================ */
+  async function apiLoginTeacher() {
+    const email = document.getElementById('t-email').value;
+    const pass  = document.getElementById('t-pass').value;
+
+    const btn = document.querySelector('#view-teacher-login .btn-primary');
+    btn.classList.add('loading');
+    btn.textContent = 'Signing in...';
+    showLoader('teacherLogin');
+
+    try {
+      const res = await apiCall({ action: "teacherLogin", email, pass });
+
+      if (res.success) {
+        currentUser = res;
+        document.getElementById('t-avatar').textContent = initials(res.name);
+        document.getElementById('t-sidebar-name').textContent = res.name;
+        document.getElementById('t-sidebar-sub').innerHTML = `<span style="font-size:0.75rem;padding:3px 10px;border-radius:4px;background:rgba(88,101,242,0.2);color:#5865f2;font-weight:700">${res.subject}</span>`;
+        document.getElementById('t-welcome-bar').textContent = `${res.subject} — Attendance`;
+        await loadTeacherTable();
+        hideLoader();
+        setTimeout(() => nav('view-teacher-dash'), 320);
+      } else {
+        hideLoader();
+        alert("Invalid Credentials");
+      }
+    } catch(e) {
+      hideLoader();
+      alert("Network error. Please try again.");
+    } finally {
+      btn.classList.remove('loading');
+      btn.textContent = 'Sign In →';
+    }
+  }
+
+  async function loadTeacherTable() {
+    const res = await apiCall({ action: "getTeacherSheet", teacherName: currentUser.name });
+    const thead = document.querySelector('#t-table thead');
+    const tbody = document.querySelector('#t-table tbody');
+
+    let headerHTML = "<tr>";
+    res.data[0].forEach(h => headerHTML += `<th>${h}</th>`);
+    headerHTML += "</tr>";
+    thead.innerHTML = headerHTML;
+
+    tbody.innerHTML = '';
+    for (let i = 1; i < res.data.length; i++) {
+      let row = res.data[i];
+      let rowHTML = "<tr>";
+      row.forEach((cell, colIndex) => {
+        if (colIndex < 5) {
+          rowHTML += `<td>${cell}</td>`;
+        } else {
+          const btnClass = cell == 'P' ? 'status-p' : 'status-a';
+          rowHTML += `<td><button class="status-btn ${btnClass}" onclick="toggleAtt(this,'${row[0]}',${colIndex})">${cell}</button></td>`;
+        }
+      });
+      rowHTML += "</tr>";
+      tbody.innerHTML += rowHTML;
+    }
+  }
+
+  async function toggleAtt(btn, roll, colIndex) {
+    const newStatus = btn.innerText == 'P' ? 'A' : 'P';
+    btn.innerText = newStatus;
+    btn.className = `status-btn ${newStatus == 'P' ? 'status-p' : 'status-a'}`;
+    await apiCall({ action: "toggleAttendance", teacherName: currentUser.name, subject: currentUser.subject, roll, colIndex, status: newStatus });
+  }
+</script>
+</body>
+</html>
