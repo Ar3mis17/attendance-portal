@@ -1,0 +1,12 @@
+[
+  {
+    "mode": "attendance",
+    "id": "DEMO-RFID",
+    "method": "RFID"
+  },
+  {
+    "mode": "attendance",
+    "id": "DEMO-FINGERPRINT",
+    "method": "Fingerprint"
+  }
+]
